@@ -12,6 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Console\Tester\ExecutionResult;
 
 #[TestDox('UserCommand Test')]
 class UserCommandTest extends KernelTestCase
@@ -46,7 +47,7 @@ class UserCommandTest extends KernelTestCase
 
         $tester = $this->runCommand('app:user:list');
 
-        self::assertSame(Command::SUCCESS, $tester->getStatusCode());
+        self::assertSame(Command::SUCCESS, $tester->statusCode);
         self::assertStringContainsString('first@example.com', $tester->getDisplay());
         self::assertStringContainsString('second@example.com', $tester->getDisplay());
         self::assertStringContainsString('First User', $tester->getDisplay());
@@ -65,7 +66,7 @@ class UserCommandTest extends KernelTestCase
             'enabled' => 'yes',
         ]);
 
-        self::assertSame(Command::SUCCESS, $enableTester->getStatusCode());
+        self::assertSame(Command::SUCCESS, $enableTester->statusCode);
         $this->entityManager->clear();
 
         $enabledUser = $this->entityManager->find(User::class, (int) $id);
@@ -77,7 +78,7 @@ class UserCommandTest extends KernelTestCase
             'enabled' => 'no',
         ]);
 
-        self::assertSame(Command::SUCCESS, $disableTester->getStatusCode());
+        self::assertSame(Command::SUCCESS, $disableTester->statusCode);
         $this->entityManager->clear();
 
         $disabledUser = $this->entityManager->find(User::class, (int) $id);
@@ -92,7 +93,7 @@ class UserCommandTest extends KernelTestCase
             'enabled' => 'yes',
         ]);
 
-        self::assertSame(Command::INVALID, $badIdTester->getStatusCode());
+        self::assertSame(Command::INVALID, $badIdTester->statusCode);
         self::assertStringContainsString('User id must be a positive integer.', $badIdTester->getDisplay());
 
         $badFlagTester = $this->runCommand('app:user:ai-usage', [
@@ -100,7 +101,7 @@ class UserCommandTest extends KernelTestCase
             'enabled' => 'maybe',
         ]);
 
-        self::assertSame(Command::INVALID, $badFlagTester->getStatusCode());
+        self::assertSame(Command::INVALID, $badFlagTester->statusCode);
         self::assertStringContainsString('AI usage must be one of', $badFlagTester->getDisplay());
     }
 
@@ -117,11 +118,12 @@ class UserCommandTest extends KernelTestCase
         $this->entityManager->persist($deletion);
         $this->entityManager->flush();
 
-        $tester = $this->runCommand('app:sync:purge-deletions', ['--days' => '180']);
+        $tester = $this->executeCommand('app:sync:purge-deletions', ['--days' => '180']);
+
         $this->entityManager->clear();
         $reloadedUser = $this->entityManager->find(User::class, $user->getId());
 
-        self::assertSame(Command::SUCCESS, $tester->getStatusCode());
+        self::assertSame(Command::SUCCESS, $tester->statusCode);
         self::assertStringContainsString('Purged 1 sync deletion marker', $tester->getDisplay());
         self::assertSame([], $this->entityManager->getRepository(SyncDeletion::class)->findAll());
         self::assertInstanceOf(User::class, $reloadedUser);
@@ -131,14 +133,13 @@ class UserCommandTest extends KernelTestCase
     /**
      * @param array<string, string> $input
      */
-    private function runCommand(string $name, array $input = []): CommandTester
+    private function executeCommand(string $name, array $input = []): ExecutionResult
     {
         $application = new Application(self::$kernel);
         $command = $application->find($name);
         $tester = new CommandTester($command);
-        $tester->execute($input);
 
-        return $tester;
+        return $tester->run($input);
     }
 
     private function createUser(string $email, string $displayName, bool $aiUsage): User

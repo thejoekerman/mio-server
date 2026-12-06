@@ -14,6 +14,11 @@ final class Version20260701000000 extends AbstractMigration
         return 'Add nullable goty_year to journey for the Game of the Year flag.';
     }
 
+    public function isTransactional(): bool
+    {
+        return false;
+    }
+
     public function up(Schema $schema): void
     {
         $this->addSql('ALTER TABLE journey ADD goty_year INT DEFAULT NULL');

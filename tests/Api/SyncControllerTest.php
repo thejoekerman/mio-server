@@ -33,7 +33,7 @@ final class SyncControllerTest extends ApiTestCase
 
         $this->postJson('/api/sync', $this->request(
             games: [$this->game()],
-            journeys: [$this->journey()],
+            journeys: [$this->journey(['gotyYear' => 2026])],
             logs: [$this->log()],
             earnedTrophies: [$this->earnedTrophy()],
         ), $auth['plainToken']);
@@ -47,6 +47,7 @@ final class SyncControllerTest extends ApiTestCase
         self::assertSame(['trophy-1'], $payload['acknowledged']['earnedTrophies']);
         self::assertSame('https://images.example/cover.webp', $payload['changes']['games'][0]['cover']['url']);
         self::assertSame('game-1', $payload['changes']['journeys'][0]['gameId']);
+        self::assertSame(2026, $payload['changes']['journeys'][0]['gotyYear']);
         self::assertSame('journey-1', $payload['changes']['logs'][0]['journeyId']);
         self::assertSame(['games'], $payload['changes']['games'][0]['tags']);
         self::assertSame(['games' => 1, 'journeys' => 1, 'logs' => 1], $payload['totals']);
@@ -219,6 +220,7 @@ final class SyncControllerTest extends ApiTestCase
             'finishedAt' => null,
             'pausedAt' => null,
             'nudgeAt' => null,
+            'gotyYear' => null,
             'createdAt' => '2026-06-14T10:00:00Z',
             'updatedAt' => '2026-06-14T10:00:00Z',
             'deletedAt' => null,

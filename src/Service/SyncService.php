@@ -310,6 +310,7 @@ class SyncService
             ->setFinishedAt($this->dateOrNull($data['finishedAt'] ?? null))
             ->setPausedAt($this->dateOrNull($data['pausedAt'] ?? null))
             ->setNudgeAt($this->dateOrNull($data['nudgeAt'] ?? null))
+            ->setGotyYear($this->integerOrNull($data['gotyYear'] ?? null))
             ->setCreatedAt($this->requireDateTime($data, 'createdAt'))
             ->setUpdatedAt($updatedAt)
             ->setDeletedAt($this->dateTimeOrNull($data['deletedAt'] ?? null))
@@ -412,6 +413,7 @@ class SyncService
             'finishedAt' => $this->formatDate($journey->getFinishedAt()),
             'pausedAt' => $this->formatDate($journey->getPausedAt()),
             'nudgeAt' => $this->formatDate($journey->getNudgeAt()),
+            'gotyYear' => $journey->getGotyYear(),
             'createdAt' => $this->formatDateTime($journey->getCreatedAt()),
             'updatedAt' => $this->formatDateTime($journey->getUpdatedAt()),
             'deletedAt' => $this->formatNullableDateTime($journey->getDeletedAt()),

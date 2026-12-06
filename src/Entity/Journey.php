@@ -52,6 +52,9 @@ class Journey
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $nudgeAt = null;
 
+    #[ORM\Column(type: Types::INTEGER, nullable: true)]
+    private ?int $gotyYear = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -192,6 +195,15 @@ class Journey
     public function setNudgeAt(?\DateTimeImmutable $nudgeAt): static
     {
         $this->nudgeAt = $nudgeAt;
+        return $this;
+    }
+    public function getGotyYear(): ?int
+    {
+        return $this->gotyYear;
+    }
+    public function setGotyYear(?int $gotyYear): static
+    {
+        $this->gotyYear = $gotyYear;
         return $this;
     }
     public function getCreatedAt(): \DateTimeImmutable

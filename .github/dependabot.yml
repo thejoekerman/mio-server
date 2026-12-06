@@ -11,6 +11,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Stay on MySQL 8.4 LTS (supported until Apr 2032). Calendar-versioned
+      # Innovation releases (26.x) and non-LTS majors are not upgrade targets.
+      - dependency-name: "mysql"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: composer
     directory: /
